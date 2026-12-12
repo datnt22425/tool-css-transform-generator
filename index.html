@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Transform Generator</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px;
+  font-family:Arial,sans-serif;
+  background:#f1f5f9;color:#1e293b
+}
+.container{max-width:1100px;margin:auto}
+header{text-align:center;margin-bottom:25px}
+header h1{color:#2563eb;margin-bottom:8px}
+header p{color:#64748b}
+.main{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px
+}
+.panel{
+  background:white;padding:22px;
+  border-radius:14px;
+  box-shadow:0 3px 12px #0000000d
+}
+h2{font-size:19px;margin-top:0}
+.control{margin-bottom:18px}
+.control label{
+  display:flex;justify-content:space-between;
+  margin-bottom:8px;font-weight:600
+}
+input[type="range"]{width:100%;accent-color:#2563eb}
+select{
+  width:100%;padding:10px;
+  border:1px solid #cbd5e1;border-radius:7px
+}
+.preview{
+  height:310px;background:
+  linear-gradient(45deg,#e2e8f0 25%,transparent 25%),
+  linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),
+  linear-gradient(45deg,transparent 75%,#e2e8f0 75%),
+  linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);
+  background-size:24px 24px;
+  background-position:0 0,0 12px,12px -12px,-12px 0;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:10px
+}
+.demo{
+  width:145px;height:145px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);
+  border-radius:18px;color:white;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:bold;
+  box-shadow:0 12px 25px #2563eb44;
+  transition:transform .15s
+}
+.output{
+  background:#0f172a;color:#a7f3d0;
+  padding:16px;border-radius:9px;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  min-height:85px;font-family:Consolas,monospace;
+  line-height:1.6
+}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{
+  border:0;border-radius:7px;padding:11px 16px;
+  cursor:pointer;font-weight:bold;background:#2563eb;color:white
+}
+button.secondary{background:#64748b}
+button:hover{opacity:.88}
+@media(max-width:750px){
+  body{padding:14px}
+  .main{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>CSS Transform Generator</h1>
+  <p>Tạo hiệu ứng xoay, phóng to, di chuyển và nghiêng bằng CSS.</p>
+</header>
+
+<div class="main">
+<section class="panel">
+<h2>Điều chỉnh hiệu ứng</h2>
+
+<div class="control">
+<label><span>Di chuyển ngang (Translate X)</span><span id="txValue">0px</span></label>
+<input id="tx" type="range" min="-150" max="150" value="0">
+</div>
+
+<div class="control">
+<label><span>Di chuyển dọc (Translate Y)</span><span id="tyValue">0px</span></label>
+<input id="ty" type="range" min="-150" max="150" value="0">
+</div>
+
+<div class="control">
+<label><span>Xoay (Rotate)</span><span id="rotateValue">0deg</span></label>
+<input id="rotate" type="range" min="-180" max="180" value="0">
+</div>
+
+<div class="control">
+<label><span>Phóng to / thu nhỏ (Scale)</span><span id="scaleValue">1</span></label>
+<input id="scale" type="range" min="0.2" max="2.5" step="0.1" value="1">
+</div>
+
+<div class="control">
+<label><span>Nghiêng ngang (Skew X)</span><span id="skewXValue">0deg</span></label>
+<input id="skewX" type="range" min="-45" max="45" value="0">
+</div>
+
+<div class="control">
+<label><span>Nghiêng dọc (Skew Y)</span><span id="skewYValue">0deg</span></label>
+<input id="skewY" type="range" min="-45" max="45" value="0">
+</div>
+
+<div class="control">
+<label for="origin">Điểm gốc biến đổi (Transform Origin)</label>
+<select id="origin">
+  <option value="center">Center</option>
+  <option value="top">Top</option>
+  <option value="bottom">Bottom</option>
+  <option value="left">Left</option>
+  <option value="right">Right</option>
+  <option value="top left">Top Left</option>
+  <option value="top right">Top Right</option>
+  <option value="bottom left">Bottom Left</option>
+  <option value="bottom right">Bottom Right</option>
+</select>
+</div>
+
+<div class="buttons">
+<button class="secondary" id="reset">Đặt lại</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>Xem trước kết quả</h2>
+<div class="preview">
+  <div class="demo" id="demo">TRANSFORM</div>
+</div>
+
+<h2 style="margin-top:22px">CSS được tạo</h2>
+<pre class="output" id="cssOutput"></pre>
+
+<div class="buttons">
+<button id="copy">Sao chép CSS</button>
+<button id="download" class="secondary">Tải CSS</button>
+</div>
+<p id="message" style="color:#16a34a"></p>
+</section>
+</div>
+</div>
+
+<script>
+const ids = ["tx","ty","rotate","scale","skewX","skewY"];
+
+const elements = {};
+ids.forEach(id => elements[id] = document.getElementById(id));
+
+const origin = document.getElementById("origin");
+const demo = document.getElementById("demo");
+const output = document.getElementById("cssOutput");
+const message = document.getElementById("message");
+
+function update(){
+  const tx = elements.tx.value;
+  const ty = elements.ty.value;
+  const rotate = elements.rotate.value;
+  const scale = elements.scale.value;
+  const skewX = elements.skewX.value;
+  const skewY = elements.skewY.value;
+
+  document.getElementById("txValue").textContent = tx + "px";
+  document.getElementById("tyValue").textContent = ty + "px";
+  document.getElementById("rotateValue").textContent = rotate + "deg";
+  document.getElementById("scaleValue").textContent = scale;
+  document.getElementById("skewXValue").textContent = skewX + "deg";
+  document.getElementById("skewYValue").textContent = skewY + "deg";
+
+  const transform = `translate(${tx}px, ${ty}px) rotate(${rotate}deg) scale(${scale}) skew(${skewX}deg, ${skewY}deg)`;
+
+  demo.style.transform = transform;
+  demo.style.transformOrigin = origin.value;
+
+  output.textContent =
+`.element {
+  transform: ${transform};
+  transform-origin: ${origin.value};
+}`;
+}
+
+ids.forEach(id => elements[id].addEventListener("input", update));
+origin.addEventListener("change", update);
+
+document.getElementById("reset").addEventListener("click", () => {
+  elements.tx.value = 0;
+  elements.ty.value = 0;
+  elements.rotate.value = 0;
+  elements.scale.value = 1;
+  elements.skewX.value = 0;
+  elements.skewY.value = 0;
+  origin.value = "center";
+  update();
+  message.textContent = "Đã đặt lại các thông số.";
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try{
+    await navigator.clipboard.writeText(output.textContent);
+    message.textContent = "Đã sao chép CSS!";
+  }catch(error){
+    message.textContent = "Không thể sao chép tự động. Hãy chọn và sao chép CSS.";
+  }
+});
+
+document.getElementById("download").addEventListener("click", () => {
+  const blob = new Blob([output.textContent], {type:"text/css"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "transform.css";
+  link.click();
+  URL.revokeObjectURL(url);
+  message.textContent = "Đã tạo file transform.css.";
+});
+
+update();
+</script>
+</body>
+</html>
